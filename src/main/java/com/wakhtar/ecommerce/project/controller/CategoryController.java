@@ -2,11 +2,18 @@ package com.wakhtar.ecommerce.project.controller;
 
 import com.wakhtar.ecommerce.project.model.Category;
 import com.wakhtar.ecommerce.project.service.CategoryService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -24,28 +31,21 @@ public class CategoryController {
   }
 
   @PostMapping("/public/categories")
-  public ResponseEntity<Category> createCategory(@RequestBody Category category) {
+  public ResponseEntity<Category> createCategory(@Valid @RequestBody Category category) {
     categoryService.addCategory(category);
     return new ResponseEntity<>(category, HttpStatus.CREATED);
   }
 
   @DeleteMapping("/admin/categories/{category_id}")
   public ResponseEntity<String> deleteCategory(@PathVariable Long category_id) {
-    try {
-      return new ResponseEntity<>(categoryService.deleteCategory(category_id), HttpStatus.OK);
-    }catch (ResponseStatusException e){
-      return new ResponseEntity<>(e.getReason(), e.getStatusCode());
-    }
+    String status = categoryService.deleteCategory(category_id);
+    return new ResponseEntity<>(status, HttpStatus.OK);
   }
 
   @PutMapping("/admin/categories/{category_id}")
-  public ResponseEntity<String> updateCategory(@RequestBody Category category, @PathVariable Long category_id) {
-    try {
-      Category savedCategory = categoryService.updateCategory(category, category_id);
-      return new ResponseEntity<>("Saved Category: "+ savedCategory, HttpStatus.OK);
-    }catch (ResponseStatusException e){
-      return new ResponseEntity<>(e.getReason(), e.getStatusCode());
-    }
+  public ResponseEntity<String> updateCategory(@Valid @RequestBody Category category, @PathVariable Long category_id) {
+    Category savedCategory = categoryService.updateCategory(category, category_id);
+    return new ResponseEntity<>("Saved Category: "+ savedCategory, HttpStatus.OK);
   }
 }
 
