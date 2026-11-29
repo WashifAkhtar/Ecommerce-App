@@ -3,9 +3,13 @@ package com.wakhtar.ecommerce.project.service;
 import com.wakhtar.ecommerce.project.exceptions.APIException;
 import com.wakhtar.ecommerce.project.exceptions.ResourceNotFoundException;
 import com.wakhtar.ecommerce.project.model.Category;
+import com.wakhtar.ecommerce.project.payload.CategoryDTO;
+import com.wakhtar.ecommerce.project.payload.CategoryResponse;
 import com.wakhtar.ecommerce.project.repositories.CategoryRepository;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.ModelMap;
 
 import java.util.List;
 
@@ -15,13 +19,21 @@ public class CategoryServiceImpl implements CategoryService {
   @Autowired
   private CategoryRepository categoryRepository;
 
+  @Autowired
+  private ModelMapper modelMapper;
+
   @Override
-  public List<Category> getAllCategories() {
+  public CategoryResponse getAllCategories() {
     List<Category> savedCategories= categoryRepository.findAll();
     if (savedCategories.isEmpty()){
       throw new ResourceNotFoundException("No categories present");
     }
-    return savedCategories;
+    List<CategoryDTO> categoryDTOS = savedCategories.stream()
+        .map(category -> modelMapper.map(category,CategoryDTO.class))
+        .toList();
+    CategoryResponse categoryResponse = new CategoryResponse();
+    categoryResponse.setContent(categoryDTOS);
+    return categoryResponse;
   }
 
   @Override

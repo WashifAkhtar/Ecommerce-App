@@ -1,6 +1,7 @@
 package com.wakhtar.ecommerce.project.controller;
 
 import com.wakhtar.ecommerce.project.model.Category;
+import com.wakhtar.ecommerce.project.payload.CategoryResponse;
 import com.wakhtar.ecommerce.project.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +26,9 @@ public class CategoryController {
   private CategoryService categoryService;
 
   @GetMapping("/public/categories")
-  public ResponseEntity<List<Category>> getAllCategories() {
-    List<Category> categories = categoryService.getAllCategories();
-    return new ResponseEntity<>(categories, HttpStatus.OK);
+  public ResponseEntity<CategoryResponse> getAllCategories() {
+    CategoryResponse categoryResponse = categoryService.getAllCategories();
+    return new ResponseEntity<>(categoryResponse, HttpStatus.OK);
   }
 
   @PostMapping("/public/categories")
