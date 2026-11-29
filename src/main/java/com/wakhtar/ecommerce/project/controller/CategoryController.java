@@ -1,6 +1,7 @@
 package com.wakhtar.ecommerce.project.controller;
 
 import com.wakhtar.ecommerce.project.model.Category;
+import com.wakhtar.ecommerce.project.payload.CategoryDTO;
 import com.wakhtar.ecommerce.project.payload.CategoryResponse;
 import com.wakhtar.ecommerce.project.service.CategoryService;
 import jakarta.validation.Valid;
@@ -32,21 +33,21 @@ public class CategoryController {
   }
 
   @PostMapping("/public/categories")
-  public ResponseEntity<Category> createCategory(@Valid @RequestBody Category category) {
-    categoryService.addCategory(category);
-    return new ResponseEntity<>(category, HttpStatus.CREATED);
+  public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) {
+    CategoryDTO newCategoryDTO = categoryService.addCategory(categoryDTO);
+    return new ResponseEntity<>(newCategoryDTO, HttpStatus.CREATED);
   }
 
   @DeleteMapping("/admin/categories/{category_id}")
-  public ResponseEntity<String> deleteCategory(@PathVariable Long category_id) {
-    String status = categoryService.deleteCategory(category_id);
-    return new ResponseEntity<>(status, HttpStatus.OK);
+  public ResponseEntity<CategoryDTO> deleteCategory(@PathVariable Long category_id) {
+    CategoryDTO deletedCategoryDTO = categoryService.deleteCategory(category_id);
+    return new ResponseEntity<>(deletedCategoryDTO, HttpStatus.OK);
   }
 
   @PutMapping("/admin/categories/{category_id}")
-  public ResponseEntity<String> updateCategory(@Valid @RequestBody Category category, @PathVariable Long category_id) {
-    Category savedCategory = categoryService.updateCategory(category, category_id);
-    return new ResponseEntity<>("Saved Category: "+ savedCategory, HttpStatus.OK);
+  public ResponseEntity<CategoryDTO> updateCategory(@Valid @RequestBody CategoryDTO categoryDTO, @PathVariable Long category_id) {
+    CategoryDTO updatedCategoryDTO  = categoryService.updateCategory(categoryDTO, category_id);
+    return new ResponseEntity<>(updatedCategoryDTO, HttpStatus.OK);
   }
 }
 

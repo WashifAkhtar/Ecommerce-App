@@ -1,6 +1,7 @@
 package com.wakhtar.ecommerce.project.service;
 
 import com.wakhtar.ecommerce.project.model.Category;
+import com.wakhtar.ecommerce.project.payload.CategoryDTO;
 import com.wakhtar.ecommerce.project.payload.CategoryResponse;
 
 import java.util.List;
@@ -9,10 +10,10 @@ public interface CategoryService {
 
   CategoryResponse getAllCategories();
 
-  void addCategory(Category category);
+  CategoryDTO addCategory(CategoryDTO categoryDTO);
 
-  Category updateCategory(Category category, Long categoryId);
+  CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId);
 
-  String deleteCategory(Long categoryId);
+  CategoryDTO deleteCategory(Long categoryId);
 
 }

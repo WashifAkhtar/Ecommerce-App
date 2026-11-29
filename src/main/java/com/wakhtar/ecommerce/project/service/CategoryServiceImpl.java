@@ -37,29 +37,33 @@ public class CategoryServiceImpl implements CategoryService {
   }
 
   @Override
-  public void addCategory(Category category) {
-    Category savedCategory = categoryRepository.findByCategoryName(category.getCategoryName());
-    if (savedCategory != null){
+  public CategoryDTO addCategory(CategoryDTO categoryDTO) {
+    Category category = modelMapper.map(categoryDTO, Category.class);
+    Category dbCategory = categoryRepository.findByCategoryName(category.getCategoryName());
+    if (dbCategory != null){
       throw new APIException("Category with the name "+ category.getCategoryName() +" already exists!");
     }
-    categoryRepository.save(category);
+    Category savedCategory = categoryRepository.save(category);
+    return modelMapper.map(savedCategory, CategoryDTO.class);
   }
 
   @Override
-  public Category updateCategory(Category category, Long categoryId) {
-    Category savedCategory = categoryRepository.findById(categoryId)
+  public CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId) {
+    Category category = modelMapper.map(categoryDTO, Category.class);
+    Category dbCategory = categoryRepository.findById(categoryId)
         .orElseThrow(() -> new ResourceNotFoundException("categoryId","Category",categoryId));
     category.setCategoryId(categoryId);
-    return categoryRepository.save(category);
+    Category savedCategory = categoryRepository.save(category);
+    return modelMapper.map(savedCategory,CategoryDTO.class);
   }
 
   @Override
-  public String deleteCategory(Long categoryId) {
+  public CategoryDTO deleteCategory(Long categoryId) {
     Category category = categoryRepository.findById(categoryId)
         .orElseThrow(() -> new ResourceNotFoundException("categoryId","Category",categoryId));
 
     categoryRepository.delete(category);
-    return "Category with category id " + categoryId + " deleted Successfully";
+    return modelMapper.map(category,CategoryDTO.class);
   }
 
 }
