@@ -7,7 +7,12 @@ import com.wakhtar.ecommerce.project.payload.CategoryDTO;
 import com.wakhtar.ecommerce.project.payload.CategoryResponse;
 import com.wakhtar.ecommerce.project.repositories.CategoryRepository;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.bytebuddy.TypeCache;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.ModelMap;
 
@@ -23,8 +28,14 @@ public class CategoryServiceImpl implements CategoryService {
   private ModelMapper modelMapper;
 
   @Override
-  public CategoryResponse getAllCategories() {
-    List<Category> savedCategories= categoryRepository.findAll();
+  public CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+
+    Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
+        ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+
+    Pageable pageDetails = PageRequest.of(pageNumber,pageSize, sortByAndOrder);
+    Page<Category> categoryPage = categoryRepository.findAll(pageDetails);
+    List<Category> savedCategories= categoryPage.getContent();
     if (savedCategories.isEmpty()){
       throw new ResourceNotFoundException("No categories present");
     }
@@ -32,6 +43,14 @@ public class CategoryServiceImpl implements CategoryService {
         .map(category -> modelMapper.map(category,CategoryDTO.class))
         .toList();
     CategoryResponse categoryResponse = new CategoryResponse();
+
+//    categoryPage.getSort();
+    categoryResponse.setPageNumber(categoryPage.getNumber());
+    categoryResponse.setPageSize(categoryPage.getSize());
+    categoryResponse.setTotalElemets(categoryPage.getTotalElements());
+    categoryResponse.setTotalPages(categoryPage.getTotalPages());
+    categoryResponse.setLastPage(categoryPage.isLast());
+
     categoryResponse.setContent(categoryDTOS);
     return categoryResponse;
   }
@@ -51,7 +70,8 @@ public class CategoryServiceImpl implements CategoryService {
   public CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId) {
     Category category = modelMapper.map(categoryDTO, Category.class);
     Category dbCategory = categoryRepository.findById(categoryId)
-        .orElseThrow(() -> new ResourceNotFoundException("categoryId","Category",categoryId));
+        .orElseThrow(() -> new ResourceNotFoundException("catego" +
+            "ryId","Category",categoryId));
     category.setCategoryId(categoryId);
     Category savedCategory = categoryRepository.save(category);
     return modelMapper.map(savedCategory,CategoryDTO.class);
